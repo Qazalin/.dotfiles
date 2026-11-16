@@ -18,7 +18,8 @@ hide_when_typing = true
 
 [keyboard]
 bindings = [
-  { key = "T", mods = "Command", action = "SpawnNewInstance" }
+  { key = "T", mods = "Command", action = "SpawnNewInstance" },
+  { key = "I", mods = "Control", chars = "\u001b[105;5u" },
 ]
 
 [colors.selection]

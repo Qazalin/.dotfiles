@@ -3,6 +3,29 @@ shopt -s expand_aliases
 g() { git add . && git status -v && git diff --stat=,,10 upstream/master...HEAD; }
 alias b="git branch"
 alias gg="git add . && git status -v | riff"
+
+v() {
+  local tmp rc
+  tmp=$(mktemp) || return
+  cp "$(git rev-parse --git-path index)" "$tmp" || { rm -f "$tmp"; return 1; }
+  GIT_INDEX_FILE="$tmp" git add . &&
+    GIT_INDEX_FILE="$tmp" git status -v &&
+    git diff --stat=,,10 upstream/master...HEAD
+  rc=$?
+  rm -f "$tmp"
+  return "$rc"
+}
+
+vv() {
+  local tmp rc
+  tmp=$(mktemp) || return
+  cp "$(git rev-parse --git-path index)" "$tmp" || { rm -f "$tmp"; return 1; }
+  GIT_INDEX_FILE="$tmp" git add . &&
+    GIT_INDEX_FILE="$tmp" git status -v | riff
+  rc=$?
+  rm -f "$tmp"
+  return "$rc"
+}
 alias gm="git checkout master"
 alias ghr="git fetch upstream master && git reset --hard upstream/master"
 alias sghr="git read-tree --reset -u upstream/master"
@@ -17,6 +40,7 @@ alias bd="git branch | rg -v 'master' | xargs git branch -D"
 alias up="git pull upstream master --rebase"
 alias d="git diff upstream/master..HEAD | riff"
 alias dt="riff /tmp/k0 /tmp/k1"
+alias prune="git remote prune origin && git remote prune o"
 gd() {
   repo="$(git remote get-url upstream | sed -E 's#^(git@github.com:|https://github.com/)##; s#\.git$##')"
   url="https://github.com/$repo/compare/master...qazalin:$(git branch --show-current)"
